@@ -140,6 +140,29 @@ function saveSettings(next) {
   fs.writeFileSync(settingsPath(), JSON.stringify(next, null, 2), "utf8");
 }
 
+/** Route window.open / target=_blank from <webview> guests into in-window tabs (renderer). */
+function installGuestOpenInTabRouting(win) {
+  win.webContents.on("did-attach-webview", (_event, guest) => {
+    try {
+      if (typeof guest.getType === "function" && guest.getType() !== "webview") {
+        return;
+      }
+    } catch {
+      /* ignore */
+    }
+    guest.setWindowOpenHandler((details) => {
+      const raw = (details.url && String(details.url).trim()) || "";
+      if (!raw || /^javascript:/i.test(raw)) {
+        return { action: "deny" };
+      }
+      if (!win.isDestroyed()) {
+        win.webContents.send("comradeium:guest-open-url", raw);
+      }
+      return { action: "deny" };
+    });
+  });
+}
+
 function normalizeSettings(partial) {
   const cur = loadSettings();
   const merged = { ...cur, ...partial };
@@ -187,6 +210,8 @@ function createWindow() {
       webviewTag: true,
     },
   });
+
+  installGuestOpenInTabRouting(win);
 
   win.loadFile("index.html");
 
