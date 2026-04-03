@@ -239,43 +239,6 @@
       if (id === activeId) setDocumentTitleFromActive();
     });
 
-    /* Electron 22+ routes window.open / target=_blank through setWindowOpenHandler on the
-     * guest WebContents; the webview "new-window" event often does not run before a new
-     * BrowserWindow is created. Prefer the handler; keep "new-window" as fallback only. */
-    wv.addEventListener(
-      "dom-ready",
-      () => {
-        let usedHandler = false;
-        try {
-          const wc =
-            typeof wv.getWebContents === "function" ? wv.getWebContents() : null;
-          if (wc && typeof wc.setWindowOpenHandler === "function") {
-            wc.setWindowOpenHandler((details) => {
-              const raw = (details.url && String(details.url).trim()) || "";
-              if (!raw || /^javascript:/i.test(raw)) {
-                return { action: "deny" };
-              }
-              if (raw === "about:blank") {
-                void addTab(newTabPageUrl());
-                return { action: "deny" };
-              }
-              void addTab(raw);
-              return { action: "deny" };
-            });
-            usedHandler = true;
-          }
-        } catch {
-          /* ignore */
-        }
-        if (usedHandler) return;
-        wv.addEventListener("new-window", (e) => {
-          e.preventDefault();
-          const { url } = e;
-          if (url) void addTab(url);
-        });
-      },
-      { once: true }
-    );
   }
 
   function createWebview() {
@@ -580,6 +543,15 @@
       if (t) closeTab(t.id);
     }
   });
+
+  if (typeof window.comradeium.onGuestOpenUrl === "function") {
+    window.comradeium.onGuestOpenUrl((url) => {
+      const raw = String(url || "").trim();
+      if (!raw || /^javascript:/i.test(raw)) return;
+      if (raw === "about:blank") void addTab(newTabPageUrl());
+      else void addTab(raw);
+    });
+  }
 
   async function boot() {
     document.title = "Comradeium";
