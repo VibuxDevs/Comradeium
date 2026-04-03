@@ -1,0 +1,63 @@
+{
+  "name": "comradeium",
+  "productName": "Comradeium",
+  "version": "1.0.0",
+  "description": "Soviet-themed Chromium shell — browse for the motherland",
+  "main": "main.js",
+  "author": "",
+  "license": "MIT",
+  "homepage": "https://github.com/VibuxDevs/Comradeium",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/VibuxDevs/Comradeium.git"
+  },
+  "bugs": {
+    "url": "https://github.com/VibuxDevs/Comradeium/issues"
+  },
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:linux": "electron-builder --linux",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "dist:mac:dmg": "electron-builder --mac dmg"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.comradeium.app",
+    "productName": "Comradeium",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "renderer.js",
+      "styles.css",
+      "newtab.html",
+      "package.json"
+    ],
+    "asar": true,
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Network",
+      "maintainer": "comradeium@local"
+    },
+    "win": {
+      "target": ["nsis", "portable"]
+    },
+    "mac": {
+      "target": ["zip"],
+      "category": "public.app-category.utilities"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  }
+}
